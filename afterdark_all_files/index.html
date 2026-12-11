@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0b0b">
+  <title>Afterdark // Anime & Phonk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/library.css">
+
+  <style>
+    /* Dedicated Video Player Modal Styling */
+    .video-modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(8px);
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .video-modal-overlay.active {
+      display: flex;
+    }
+
+    .video-container {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      background: #111;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .video-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      background: #181818;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .video-header h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: #fff;
+    }
+
+    .close-video-btn {
+      background: none;
+      border: none;
+      color: #aaa;
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .close-video-btn:hover {
+      color: #fff;
+    }
+
+    .video-wrapper {
+      position: relative;
+      padding-top: 56.25%; /* 16:9 Aspect Ratio */
+      background: #000;
+    }
+
+    .video-wrapper video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="splash" id="splash">
+    <div class="splash-mark">A<span>⁄</span>D</div>
+    <p>ENTER THE AFTERDARK</p>
+    <div class="splash-line"><i></i></div>
+  </div>
+
+  <!-- Dedicated Global Video Player Section -->
+  <div class="video-modal-overlay" id="global-video-modal">
+    <div class="video-container">
+      <div class="video-header">
+        <h3 id="video-modal-title">Now Playing</h3>
+        <button class="close-video-btn" onclick="closeVideoPlayer()">&times;</button>
+      </div>
+      <div class="video-wrapper">
+        <video id="global-video-player" controls preload="metadata">
+          <source id="global-video-source" src="" type="video/mp4">
+          Aapka browser video tag support nahi karta.
+        </video>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-screen" id="auth-screen">
+    <div class="auth-backdrop"></div>
+
+    <div class="auth-copy">
+      <a class="brand" href="#"><b>A</b><span>AFTER<br>DARK</span></a>
+      <p class="eyebrow">The midnight archive</p>
+      <h1>Stories for<br>the <em>restless.</em></h1>
+      <p>Anime, cinema, and bass-heavy nights. Your next obsession is waiting.</p>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="active" data-auth-tab="login">Log in</button>
+        <button data-auth-tab="signup">Create account</button>
+      </div>
+
+      <!-- Login Form -->
+      <div class="auth-panel active" id="auth-login">
+        <p class="eyebrow">Welcome back</p>
+        <h2>Return to your orbit.</h2>
+
+        <form id="login-form" action="javascript:void(0);">
+          <label>Email address
+            <input type="email" placeholder="you@example.com" required>
+          </label>
+
+          <label>Password
+            <input type="password" placeholder="••••••••" required>
+          </label>
+
+          <div class="auth-options">
+            <label><input type="checkbox" checked> Remember me</label>
+            <button type="button" class="text-btn">Forgot password?</button>
+          </div>
+
+          <button type="submit" class="btn btn-primary auth-submit">Log in ↗</button>
+        </form>
+
+        <button type="button" class="guest-btn">Explore as guest</button>
+      </div>
+
+      <!-- Signup Form -->
+      <div class="auth-panel" id="auth-signup">
+        <p class="eyebrow">New here?</p>
+        <h2>Make a little noise.</h2>
+
+        <form id="signup-form" action="javascript:void(0);">
+          <label>Username
+            <input type="text" placeholder="akira.k" required>
+          </label>
+
+          <label>Email address
+            <input type="email" placeholder="you@example.com" required>
+          </label>
+
+          <label>Password
+            <input type="password" placeholder="Create a password" minlength="8" required>
+          </label>
+
+          <button type="submit" class="btn btn-primary auth-submit">Create account ↗</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="app" id="app">
+    <aside class="sidebar">
+      <a class="brand" href="#home" data-view="home"><b>A</b><span>AFTER<br>DARK</span></a>
+      <div class="profile-mini">
+        <div class="avatar">AK</div>
+        <div><strong>akira.k</strong><small>Member since 2024</small></div><button class="icon-btn"
+          aria-label="Open profile" data-view="profile">↗</button>
+      </div>
+      <nav>
+        <p class="nav-label">Explore</p>
+        <a href="#home" class="nav-link active" data-view="home"><span>⌂</span>Home</a>
+        <a href="#search" class="nav-link" data-view="search"><span>⌕</span>Discover</a>
+        <a href="#anime" class="nav-link" data-view="anime"><span>◈</span>Anime</a>
+        <a href="#movies" class="nav-link" data-view="movies"><span>▣</span>Movies</a>
+        <a href="#phonk" class="nav-link" data-view="phonk"><span>◒</span>Phonk radio</a>
+        <p class="nav-label">Library</p>
+        <a href="#history" class="nav-link" data-view="history"><span>◷</span>Recently played</a>
+        <a href="#favorites" class="nav-link" data-view="favorites"><span>♡</span>Favorites</a>
+        <a href="#downloads" class="nav-link" data-view="downloads"><span>⇩</span>Downloads</a>
+      </nav>
+      <div class="sidebar-bottom"><a href="#settings" class="nav-link" data-view="settings"><span>⚙</span>Settings</a><a
+          href="#about" class="nav-link" data-view="about"><span>?</span>About</a></div>
+    </aside>
+
+    <main class="main-shell">
+      <header class="topbar"><button class="mobile-menu icon-btn" aria-label="Open menu">☰</button>
+        <div class="search-box"><span>⌕</span><input id="global-search" placeholder="Search anime, movies, artists..."
+            autocomplete="off"><kbd>⌘ K</kbd></div>
+        <div class="top-actions"><button class="icon-btn" title="Notifications">♧<i
+              class="notification-dot"></i></button><button class="user-chip" data-view="profile"><span
+              class="avatar small">AK</span><span>akira.k</span><span>⌄</span></button></div>
+      </header>
+
+      <div class="view-container">
+        <section class="view active" id="view-home">
+          <div class="hero reveal">
+            <div class="hero-copy">
+              <p class="eyebrow"><i></i> Featured this week</p>
+              <h1>Vinland<br><em>サガ</em></h1>
+              <p class="hero-text">A warrior without a war. A land without a master. Watch the second season of the saga
+                that changed anime.</p>
+              
+              <div class="hero-meta">
+                <span>2023</span><span class="rating">★ 9.0</span>
+                <span>24 episodes</span><span>TV-MA</span>
+              </div>
+              <div class="hero-actions">
+           <!-- Video Play Button -->
+      <button class="btn btn-primary" onclick="window.location.href='video.html'">▶ Watch now</button>
+      <button class="btn btn-ghost" data-favorite="Vinland Saga">♡ Add to list</button>
+    </div>
+  </div>
+  <div class="hero-fade"></div>
+  <div class="hero-tag">02 <span>/ 05</span></div>
+</div>
+
+<div class="section-heading">
+  <div>
+    <p class="eyebrow">Your orbit</p>
+    <h2>Continue watching</h2>
+  </div>
+  <button class="text-btn" data-view="history">View history ↗</button>
+</div>
+
+<div class="continue-grid">
+  <!-- Jujutsu Kaisen Card -->
+  <article class="continue-card">
+    <div class="poster poster-blue">
+      <span>JJK</span>
+      <button class="play-float" onclick="window.location.href='video.html'" aria-label="Play Jujutsu Kaisen">▶</button>
+    </div>
+    <div class="continue-info">
+      <strong>Jujutsu Kaisen</strong>
+      <span>S2 · Episode 18</span>
+      <div class="progress"><i style="width:68%"></i></div>
+      <small>16 min left</small>
+    </div>
+  </article>
+
+  <!-- Cyberpunk Card -->
+  <article class="continue-card">
+    <div class="poster poster-pink">
+      <span>CYBER</span>
+      <button class="play-float" onclick="window.location.href='video.html'" aria-label="Play Cyberpunk">▶</button>
+    </div>
+    <div class="continue-info">
+      <strong>Cyberpunk: Edgerunners</strong>
+      <span>Episode 06</span>
+      <div class="progress"><i style="width:34%"></i></div>
+      <small>28 min left</small>
+    </div>
+  </article>
+
+  <!-- One Piece Card -->
+  <article class="continue-card">
+    <div class="poster poster-gold">
+      <span>OP</span>
+      <button class="play-float" onclick="window.location.href='video.html'" aria-label="Play One Piece">▶</button>
+    </div>
+    <div class="continue-info">
+      <strong>One Piece</strong>
+      <span>Episode 1100</span>
+      <div class="progress"><i style="width:82%"></i></div>
+      <small>7 min left</small>
+    </div>
+  </article>
+</div>
+
+<div class="section-heading">
+  <div>
+    <p class="eyebrow">Curated for you</p>
+    <h2>Trending today</h2>
+  </div>
+  <div class="arrows">
+    <button class="icon-btn">←</button>
+    <button class="icon-btn">→</button>
+  </div>
+</div>
+
+<div class="poster-row">
+  <!-- Solo Leveling Card -->
+  <article class="anime-card featured-card" style="cursor:pointer;" onclick="window.location.href='video.html'">
+    <div class="card-art art-1">
+      <span class="rank">01</span>
+      <span class="art-title">SOLO<br>LEVELING</span>
+    </div>
+    <div class="card-copy">
+      <strong>Solo Leveling</strong>
+      <span>Action · Fantasy</span>
+      <b>★ 8.9</b>
+    </div>
+  </article>
+
+  <!-- Bleach TYBW Card -->
+  <article class="anime-card" style="cursor:pointer;" onclick="window.location.href='video.html'">
+    <div class="card-art art-2">
+      <span class="art-title">BLEACH<br>TYBW</span>
+    </div>
+    <div class="card-copy">
+      <strong>Bleach: TYBW</strong>
+      <span>Action · Shonen</span>
+      <b>★ 9.1</b>
+    </div>
+  </article>
+
+  <article class="anime-card" style="cursor:pointer;" onclick="window.location.href='video.html'">
+    <div class="card-art art-3"><span class="art-title">DANDADAN</span></div>
+    <div class="card-copy"><strong>Dandadan</strong><span>Comedy · Sci-fi</span><b>★ 8.7</b></div>
+  </article>
+  <article class="anime-card" style="cursor:pointer;" onclick="window.location.href='video.html'">
+    <div class="card-art art-4"><span class="art-title">ARCANE</span></div>
+    <div class="card-copy"><strong>Arcane</strong><span>Drama · Fantasy</span><b>★ 9.0</b></div>
+  </article>
+</div>
+
+<div class="split-sections">
+  <div>
+    <div class="section-heading compact">
+      <div>
+        <p class="eyebrow">Just landed</p>
+        <h2>Latest episodes</h2>
+      </div>
+    </div>
+    <div class="episode-list">
+      <div class="episode">
+        <div class="episode-thumb art-3">EP 07</div>
+        <div><strong>Dandadan</strong><span>The Evil Eye Awakens</span></div><time>24 min</time>
+        <button class="icon-btn" onclick="window.location.href='video.html'">▶</button>
+      </div>
+      <div class="episode">
+        <div class="episode-thumb art-2">EP 04</div>
+        <div><strong>Bleach: TYBW</strong><span>Black Ant</span></div><time>23 min</time>
+        <button class="icon-btn" onclick="window.location.href='video.html'">▶</button>
+      </div>
+      <div class="episode">
+        <div class="episode-thumb art-1">EP 08</div>
+        <div><strong>Solo Leveling</strong><span>Arise from the Shadow</span></div><time>25 min</time>
+        <button class="icon-btn" onclick="window.location.href='video.html'">▶</button>
+      </div>
+    </div>
+  </div>
+  <div class="choice-banner">
+    <p class="eyebrow">Editor's choice</p>
+    <h2>Midnight<br>in the <em>city</em></h2>
+    <p>Neon worlds, complicated heroes, no sleep required.</p><button class="btn btn-ghost"
+      data-view="anime">Explore picks ↗</button>
+  </div>
+</div>
+</section>
+
+<section class="view" id="view-anime">
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">The collection</p>
+    <h1>Anime <em>archive</em></h1>
+  </div>
+  <div class="filter-row"><button class="filter active">All</button><button
+      class="filter">Action</button><button class="filter">Romance</button><button
+      class="filter">Fantasy</button><button class="filter">Horror</button></div>
+</div>
+<div class="catalog-grid">
+  <article class="anime-card" style="cursor:pointer;" onclick="window.location.href='video.html'">
+    <div class="card-art art-1"><span class="art-title">SOLO<br>LEVELING</span></div>
+    <div class="card-copy"><strong>Solo Leveling</strong><span>Action · Fantasy · 12 eps</span><b>★ 8.9</b>
+    </div>
+  </article>
+  <article class="anime-card" style="cursor:pointer;" onclick="window.location.href='video.html'">
+    <div class="card-art art-2"><span class="art-title">BLEACH<br>TYBW</span></div>
+    <div class="card-copy"><strong>Bleach: TYBW</strong><span>Action · Shonen · 13 eps</span><b>★ 9.1</b>
+    </div>
+  </article>
+  <article class="anime-card" style="cursor:pointer;" onclick="window.location.href='video.html'">
+    <div class="card-art art-3"><span class="art-title">DANDADAN</span></div>
+    <div class="card-copy"><strong>Dandadan</strong><span>Comedy · Sci-fi · 12 eps</span><b>★ 8.7</b></div>
+  </article>
+  <article class="anime-card" style="cursor:pointer;" onclick="window.location.href='video.html'">
+    <div class="card-art art-4"><span class="art-title">ARCANE</span></div>
+    <div class="card-copy"><strong>Arcane</strong><span>Drama · Fantasy · 18 eps</span><b>★ 9.0</b></div>
+  </article>
+  <article class="anime-card" style="cursor:pointer;" onclick="window.location.href='video.html'">
+    <div class="card-art art-5"><span class="art-title">AKIRA</span></div>
+    <div class="card-copy"><strong>Akira</strong><span>Movie · Sci-fi · 1 film</span><b>★ 8.0</b></div>
+  </article>
+  <article class="anime-card" style="cursor:pointer;" onclick="window.location.href='video.html'">
+    <div class="card-art art-6"><span class="art-title">NANA</span></div>
+    <div class="card-copy"><strong>Nana</strong><span>Romance · Drama · 47 eps</span><b>★ 8.5</b></div>
+  </article>
+</div>
+</section>
+
+        <section class="view" id="view-movies">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">Full-length stories</p>
+              <h1>Movies <em>after dark.</em></h1>
+            </div>
+            <div class="filter-row"><button class="filter active">All movies</button><button class="filter">Anime
+                films</button><button class="filter">Live action</button></div>
+          </div>
+          <div class="catalog-grid movie-grid">
+            <article class="anime-card">
+              <div class="card-art art-5"><span class="art-title">AKIRA</span></div>
+              <div class="card-copy"><strong>Akira</strong><span>1988 · Sci-fi</span><b>★ 8.0</b></div>
+            </article>
+            <article class="anime-card">
+              <div class="card-art art-4"><span class="art-title">YOUR<br>NAME</span></div>
+              <div class="card-copy"><strong>Your Name</strong><span>2016 · Romance</span><b>★ 8.4</b></div>
+            </article>
+            <article class="anime-card">
+              <div class="card-art art-2"><span class="art-title">GHOST<br>IN THE SHELL</span></div>
+              <div class="card-copy"><strong>Ghost in the Shell</strong><span>1995 · Cyberpunk</span><b>★ 8.3</b></div>
+            </article>
+            <article class="anime-card">
+              <div class="card-art art-6"><span class="art-title">NANA</span></div>
+              <div class="card-copy"><strong>Nana: The Movie</strong><span>2005 · Drama</span><b>★ 7.1</b></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="view-search">
+          <div class="search-page">
+            <p class="eyebrow">Find your next obsession</p>
+            <h1>Search <em>everything.</em></h1>
+            <div class="big-search"><span>⌕</span><input id="page-search"
+                placeholder="Try “cyberpunk”, “romance”, or “phonk”..."></div>
+            <div id="search-results">
+              <p class="muted">Popular searches</p>
+              <div class="tag-cloud"><button>Jujutsu Kaisen</button><button>Solo Leveling</button><button>Dark
+                  fantasy</button><button>2025 releases</button><button>Drift phonk</button></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-phonk">
+          <div class="music-hero">
+            <div>
+              <p class="eyebrow">Afterdark radio</p>
+              <h1>Phonk <em>after hours.</em></h1>
+              <p>Curated bass for neon nights and impossible training arcs.</p>
+            </div>
+            <div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Now spinning</p>
+              <h2>Featured playlists</h2>
+            </div>
+          </div>
+          <div class="playlist-grid">
+            <article class="playlist playlist-red"><span>01</span>
+              <h3>Trending<br>Phonk</h3>
+              <p>32 tracks · 2h 14m</p><button class="play-circle">▶</button>
+            </article>
+            <article class="playlist playlist-purple"><span>02</span>
+              <h3>Night<br>Drive</h3>
+              <p>48 tracks · 3h 08m</p><button class="play-circle">▶</button>
+            </article>
+            <article class="playlist playlist-green"><span>03</span>
+              <h3>Gaming<br>Phonk</h3>
+              <p>26 tracks · 1h 47m</p><button class="play-circle">▶</button>
+            </article>
+          </div>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Your rotation</p>
+              <h2>Recently played</h2>
+            </div>
+          </div>
+          <div class="track-list">
+            <div class="track playing"><span>01</span>
+              <div class="track-art">◒</div>
+              <div><strong>METAMORPHOSIS</strong><small>INTERWORLD</small></div><span>2:41</span><button
+                class="icon-btn">•••</button>
+            </div>
+            <div class="track"><span>02</span>
+              <div class="track-art purple">◒</div>
+              <div><strong>RAVE</strong><small>Dxrk ダーク</small></div><span>3:02</span><button
+                class="icon-btn">•••</button>
+            </div>
+            <div class="track"><span>03</span>
+              <div class="track-art orange">◒</div>
+              <div><strong>NEON BLADE</strong><small>MoonDeity</small></div><span>2:18</span><button
+                class="icon-btn">•••</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-profile">
+          <div class="profile-header">
+            <div class="avatar profile-avatar">AK</div>
+            <div>
+              <p class="eyebrow">Your profile</p>
+              <h1>akira.k</h1>
+              <p class="muted">Watching since 2024 · Tokyo, JP</p>
+            </div><button class="btn btn-ghost">Edit profile</button>
+          </div>
+          <div class="stats-row">
+            <div><strong>48</strong><span>Anime completed</span></div>
+            <div><strong>126</strong><span>Hours watched</span></div>
+            <div><strong>12</strong><span>Achievements</span></div>
+            <div><strong>04</strong><span>Friends</span></div>
+          </div>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Your collection</p>
+              <h2>Recent achievements</h2>
+            </div>
+          </div>
+          <div class="achievement-grid">
+            <div><span>✦</span><strong>Night owl</strong><small>Watched 10 episodes after midnight</small></div>
+            <div><span>◆</span><strong>Completionist</strong><small>Finished 25 anime series</small></div>
+            <div><span>ϟ</span><strong>Early adopter</strong><small>Joined in the first 1,000 members</small></div>
+          </div>
+        </section>
+
+        <section class="view" id="view-history">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">Your library</p>
+              <h1>Saved <em>for later.</em></h1>
+            </div>
+          </div>
+          <div class="library-panel">
+            <div><span class="library-icon">◷</span>
+              <h2>Recently played</h2>
+              <p>Jujutsu Kaisen, Cyberpunk: Edgerunners, and One Piece will appear here as you watch.</p>
+            </div>
+            <div><span class="library-icon">♡</span>
+              <h2>Favorites</h2>
+              <p>Keep the stories and songs you want one tap away.</p>
+            </div>
+            <div><span class="library-icon">⇩</span>
+              <h2>Downloads</h2>
+              <p>Offline episodes and playlists will be available here.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-settings">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">Make it yours</p>
+              <h1>Settings</h1>
+            </div>
+          </div>
+          <div class="settings-layout">
+            <div class="settings-nav"><button
+                class="active">Account</button><button>Playback</button><button>Notifications</button><button>Privacy &
+                security</button></div>
+            <div class="settings-panel">
+              <div class="setting-group">
+                <h3>Playback preferences</h3><label><span><strong>Autoplay next episode</strong><small>Start the next
+                      episode when one ends</small></span><input type="checkbox"
+                    checked></label><label><span><strong>Skip opening credits</strong><small>Automatically skip intros
+                      when available</small></span><input type="checkbox" checked></label><label><span><strong>Streaming
+                      quality</strong><small>Higher quality uses more data</small></span><select>
+                    <option>Auto (recommended)</option>
+                    <option>1080p</option>
+                    <option>720p</option>
+                  </select></label>
+              </div>
+              <div class="setting-group">
+                <h3>Account</h3><button class="setting-link">Change password <span>→</span></button><button
+                  class="setting-link">Download your data <span>→</span></button><button
+                  class="setting-link danger">Sign out of all devices <span>→</span></button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div class="player-bar">
+      <div class="now-playing">
+        <div class="track-art">◒</div>
+        <div><strong>METAMORPHOSIS</strong><small>INTERWORLD</small></div><button class="icon-btn">♡</button>
+      </div>
+      <div class="player-controls">
+        <div><button class="icon-btn">↶</button><button class="icon-btn play-main">▶</button><button
+            class="icon-btn">↷</button></div>
+        <div class="player-progress"><span>1:14</span>
+          <div class="progress"><i style="width:42%"></i></div><span>2:41</span>
+        </div>
+      </div>
+      <div class="player-tools"><span>⌁</span><span>♬</span>
+        <div class="volume"><span>⌕</span>
+          <div class="progress"><i style="width:70%"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast">Added to your list</div>
+
+  <!-- Video Player Logic -->
+  <script>
+    function openVideoPlayer(videoSrc, title) {
+      const modal = document.getElementById('global-video-modal');
+      const player = document.getElementById('global-video-player');
+      const source = document.getElementById('global-video-source');
+      const titleElement = document.getElementById('video-modal-title');
+
+      source.src = videoSrc;
+      if (title) titleElement.innerText = title;
+      
+      player.load();
+      modal.classList.add('active');
+      player.play();
+    }
+
+    function closeVideoPlayer() {
+      const modal = document.getElementById('global-video-modal');
+      const player = document.getElementById('global-video-player');
+
+      player.pause();
+      modal.classList.remove('active');
+    }
+
+    // Modal background par click karne se player close ho jaye
+    document.getElementById('global-video-modal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeVideoPlayer();
+      }
+    });
+  </script>
+
+  <script src="js/app.js"></script>
+</body>
+
+</html>
