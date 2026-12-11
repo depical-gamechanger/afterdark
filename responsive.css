@@ -1,0 +1,13 @@
+/* Shared responsive overrides for standalone pages and future modules. */
+.standalone-auth{min-height:100vh;background:linear-gradient(120deg,#0b0b0b 0%,#19101d 55%,#0b0b0b 100%)}
+.auth-page{min-height:100vh;display:grid;place-items:center;padding:40px 20px;position:relative}
+.auth-page>.brand{position:absolute;top:36px;left:clamp(20px,7vw,100px)}
+.standalone-card{width:390px}
+.standalone-card h1{font-size:30px;letter-spacing:-1.5px;margin:8px 0 28px}
+.standalone-card .auth-submit{margin-top:12px}
+.auth-switch{text-align:center;color:var(--muted);font-size:11px;margin:24px 0 8px}
+.auth-switch a,.standalone-card .auth-options a{color:var(--text)}
+@media (max-width: 720px) {
+  .standalone-auth .auth-page { padding: 24px 18px; }
+  .standalone-auth .standalone-card { width: min(100%, 390px); }
+}
